@@ -1,0 +1,28 @@
+FixedGap.Catalogue.erdos_366_finite :
+  (∃ n > 0, FixedGap.Catalogue.Full 2 n ∧ FixedGap.Catalogue.Full 3 (n + 1)) ↔
+    ∃ n > 0, n + 1 < 2 ^ 509 ∧ FixedGap.Catalogue.Full 2 n ∧ FixedGap.Catalogue.Full 3 (n + 1)
+FixedGap.arbitrary_gap {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hne : a ≠ b) (fa : IsKFull 3 a) (fb : IsKFull 2 b) :
+  a * a.gcd (↑a - ↑b).natAbs ^ 14 < 2 ^ 509 * (↑a - ↑b).natAbs ^ 55
+FixedGap.signature13 {X Y Z : ℤ} (ha : X ≠ 0) (hb : Y ≠ 0) (hc : Z ≠ 0) (hs : X + Y = Z)
+  (cop : X.natAbs.Coprime Z.natAbs) (fx : IsKFull 3 X.natAbs) (fy : IsKFull 2 Y.natAbs) (fz : IsKFull 13 Z.natAbs) :
+  max (max X.natAbs Y.natAbs) Z.natAbs < 2 ^ 6174
+'FixedGap.height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedGap.cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedGap.unit_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedGap.erdos_366_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedGap.reverse_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedGap.signed_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedGap.arbitrary_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedGap.signed_radical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedGap.TwoPoints.complementary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedGap.triple_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedGap.signature13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedGap.signature14' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedGap.signature15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedGap.signature16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedGap.signature17' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedGap.signature18' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedGap.Catalogue.full_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedGap.Catalogue.forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedGap.Catalogue.erdos_366_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FixedGap.Catalogue.three_consecutive' depends on axioms: [propext, Classical.choice, Quot.sound]

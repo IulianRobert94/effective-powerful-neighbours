@@ -1,0 +1,14 @@
+name = "EffectiveNeighbours"
+version = "1.0.0"
+defaultTargets = ["FixedGap"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "higherpowerful"
+git = "https://github.com/JonahGao786/consecutive-higher-powerful-integers.git"
+rev = "4043c44cd9357a55945f36d2ea1b0632eda022e5"
+
+[[lean_lib]]
+name = "FixedGap"

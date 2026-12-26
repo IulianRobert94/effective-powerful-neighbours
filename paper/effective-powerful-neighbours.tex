@@ -1,0 +1,649 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=30mm,top=26mm,bottom=28mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\hypersetup{pdftitle={Effective bounds for powerful neighbours and primitive sums of full integers},pdfauthor={Iulian Robert Andrei}}
+\definecolor{ink}{HTML}{123547}
+\definecolor{accent}{HTML}{096960}
+\definecolor{teal}{HTML}{096960}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Effective bounds for powerful neighbours}}
+\fancyhead[R]{\small\color{ink}Iulian Robert Andrei}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\spn}{\mathrm{span}}
+\newcommand{\bit}{\ell}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\sep}{\enspace$\cdot$\enspace}
+\newcommand{\Sref}[1]{\S\ref{#1}}
+\setlength{\parskip}{3pt plus 0.9pt minus 0.8pt}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{1.6em}
+\renewcommand{\arraystretch}{1.12}
+\allowdisplaybreaks
+\raggedbottom
+\linespread{1.133}
+\DeclareMathOperator{\rad}{rad}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\sffamily\color{accent}\textbf{NUMBER THEORY}\hfill 26 December 2026}\par
+\vspace{2pt}\hrule height .6pt
+\vspace{12pt}
+{\raggedright\LARGE\bfseries\color{ink}Effective bounds for powerful neighbours\\and primitive sums of full integers\par}
+\vspace{10pt}
+\noindent{\large Iulian Robert Andrei}\par
+\noindent{\small Independent researcher, Bucharest, Romania\\
+\href{mailto:andreiiulianrobert@gmail.com}{andreiiulianrobert@gmail.com}\sep
+\href{https://github.com/IulianRobert94}{github.com/IulianRobert94}}\par
+\vspace{12pt}
+
+\newcommand{\J}{\mathcal D}
+\newcommand{\ord}{\nu}
+\newcommand{\B}{\mathcal B}
+\newcommand{\cost}{\mathcal C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ml}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\pos}[1]{(#1)_+}
+\newtheorem{corollary}[theorem]{Corollary}
+\noindent\textbf{Abstract.}
+Let $A$ be cube-full and $B$ powerful, with $K=|A-B|>0$.
+We prove $A\gcd(A,B)^{14}<2^{509}K^{55}$ and a second bound which charges
+only the distinct primes of the gap in the large-ratio range.
+A local estimate on a quartic and a complementary quadratic
+estimate give explicit absolute bounds for primitive signed sums of
+full integers of signature $(2,3,r)$ for $r\ge13$. The proof is
+formalized in Lean, using the cyclic inequality in OpenAI's Beal
+formalization through Gao's library. It requires no tabulation
+of solutions. The interval left at $K=1$ is large.
+
+\section{Results}
+
+A positive integer is $k$-full if $p^k$ divides it for every prime $p$
+dividing it. We include $1$. As usual, $2$-full means powerful and
+$3$-full means cube-full. Write $\rad(N)=\prod_{p\mid N}p$ for $N>0$.
+Letters denoting primes always refer to positive rational primes.
+
+\begin{theorem}\label{gap}
+Let $A,B$ be distinct positive integers, respectively $3$-full and
+$2$-full. Put $K=|A-B|$ and $G=\gcd(A,B)$. Then
+\[
+  AG^{14}<2^{509}K^{55}.
+\]
+In addition, at least one of the following inequalities holds.
+\[
+ A<2^{509}G\rad(K)^{55},\qquad
+ A^6<2^{1260}GK^5\rad(K)^{55}.
+\]
+\end{theorem}
+
+At distance one this covers \emph{both} orientations. In particular,
+if $n$ is powerful and $n+1$ cube-full, then $n+1<2^{509}$.
+Erd\H{o}s problem 366 \cite{E} asks whether any such $n>0$ exists.
+The upper bound leaves that question undecided.
+A consequence for a triple of positive powerful integers $n,n+1,n+2$
+is $(n+1)^2<2^{509}$, by taking $A=(n+1)^2$ and $B=n(n+2)$.
+
+We also allow variable gaps whose prime orders are all large.
+Even the largest contribution to the radical estimate may disappear
+when its prime occurs in the gap with sufficiently high multiplicity.
+
+\newpage
+\begin{theorem}\label{triple}
+Let $X,Y,Z$ be nonzero integers with $X+Y=Z$ and $\gcd(|X|,|Z|)=1$.
+Suppose $|X|,|Y|,|Z|$ are respectively $3$-full, $2$-full and $r$-full.
+Then $\max(|X|,|Y|,|Z|)<2^N$ for the following choices.
+\[
+\begin{array}{c|rrrrrr}
+ r&13&14&15&16&17&\ge18\\ \hline
+ N&6174&2481&1798&1448&1235&1142
+\end{array}
+\]
+\end{theorem}
+
+The orders need not share a divisor. For instance, an integer which is
+$13$-full can have orders $13$ and $14$ at different primes.
+Finiteness alone also follows from an $abc$ estimate, since
+$1/2+1/3+1/13<1$. Our interest is in the explicit constants and
+their proof in the kernel.
+
+\subsection*{Related work and scope}
+
+OpenAI's Beal development \cite{O} proves a cyclic comparison
+using an absolute-height estimate. Gao \cite{G} assembled the
+comparison in a reusable form, and used a rational quartic to bound
+two neighbouring $3$-full integers by $2^{205}$. The case with
+a $2$-full neighbour requires different local estimates. We use a
+square-root coefficient, both signs of four roots and two
+different comparisons. The quartic geometry is related to
+Hotta \cite{H} and Pineda Montoya \cite{P}.
+Several parts of the Lean proof adapt Gao's code. The exact
+attribution is in \ml{NOTICE} and in the module headers.
+
+DeLise \cite{D}, justin \cite{J}, An \cite{A} and Pineda Montoya
+\cite{P} have reported much smaller cutoffs for the unit gap using
+other comparisons. For example, \cite{P} gives $87.351$ bits
+at unit distance and a relative estimate $2^{81}K^{32.12}$
+under its stated spectral inputs. Those works and the search
+of Jain \cite{B} are relevant to the status of problem 366.
+We invoke none of these numerical conclusions. Our comparison is
+the one proved in the Lean dependency \cite{G}, with the explicitly
+specified scope of \cite{O}. We make no priority claim for the
+cover, for finiteness, or for the smallest bound.
+
+\subsection*{Strategy}
+
+A prime dividing the gap can produce two types of poles on the cover.
+The cost of each has a different breakpoint, at orders $6$ and $18$.
+A correction proportional to the root valuation allows us to average
+the two through the product of the four roots. This gives
+Theorem~\ref{gap}. For Theorem~\ref{triple} a second comparison
+interchanges the role of the gap and a summand. It bounds $|Z|$ even
+when $|X|/|Z|$ is small.
+
+\newpage
+\section{The imported comparison}\label{comparison}
+
+Here is the form used twice below. All logarithms are natural.
+Write $\delta=[p=2]$, $\gamma=[p=3]$, and normalize the valuation
+$\nu$ on $\overline{\Q}_p$ by $\nu(p)=1$.
+For any finitely supported function $g$ of the primes write
+$[g]=\sum_p g_p\log p$.
+Let $q>1$ and let $a_i,b_i$ be a nonempty finite list of pairs
+of nonzero algebraic numbers. The ratios $r_i=a_i/b_i$ must lie in
+a finite set $R$ closed under conjugation and inversion, disjoint
+from $\{0,1,-1\}$. The formal condition on $R$ is slightly weaker.
+Suppose at every complex embedding and every index that
+\[
+  \log(|a_i|^{2/3}+|b_i|^{2/3})\le H .
+\]
+At every prime and every embedding into $\overline{\Q}_p$, choose
+local gains $g_i$ for the ratios as below. Require
+\[
+ h_i=\tfrac23\min(\nu a_i,\nu b_i)\le c_p,\qquad
+ \operatorname{avg}_i(g_i+h_i)\ge g_p,
+ \qquad 9+[c]\le H ,
+\]
+where $c,g$ have finite support. The hexagonal case of
+\ml{Brocard.spectral_input} then gives
+\begin{align}
+ [g]&\le H+\tfrac12\log 3+
+       \max(0,\log(3|R|/2)+\B(q)),\label{import}\\
+ \B(q)&=2\log q+2\left(\frac{q}{q-1}\log q-\log(q-1)\right)-4.83 .
+ \nonumber
+\end{align}
+
+\subsection*{Sufficient local tests}
+An approximate derivation $\J$ satisfies the additive and Leibniz
+rules up to errors of valuations at least $\min(\nu x,\nu y)$
+and $\nu x+\nu y$, respectively. All derivative bounds below hold
+for every such $\J$. Say a value of order $m$ has loss at most $D$
+if its derivative has order at least $m-D$. A ratio of order $m$
+with loss at most $D\ge0$ admits gain
+\begin{equation}\label{idle}
+ -\gamma/2-\pos{D-|m|/3},\qquad t_+=\max(t,0).
+\end{equation}
+
+For an active sign $\epsilon=\pm1$ suppose
+$\nu(r-\epsilon)\ge t$, $\nu(\J(r-\epsilon))\ge t-1$ and
+$t>3\gamma/2$. Let $v=\gamma/2$ for the positive sign, $v=0$
+for the negative sign and $\lambda=t-\gamma/2-2v$.
+Choose $0\le d\le c\le\lambda$ and $d\le\lambda-1$. An allowed gain is
+\begin{equation}\label{score}
+ 2v+\frac{2}{q-1}
+ \left(e^{-\sigma/2}\sqrt{q\,d(2c-d)}-c\right),
+\end{equation}
+where $\sigma$ is $\log(4/3)/4$ or $\log(12)/4$ respectively.
+A smaller gain is always allowed. These are the constructors
+\ml{inactive} and \ml{active} in \cite{O}.
+
+\newpage
+\section{The eight ratios}\label{quartic}
+
+For a primitive signed triple as in Theorem~\ref{triple}, temporarily
+drop \emph{all} fullness assumptions. At $p$ set
+$m=\nu X$, $n=\nu Y$, $z=\nu Z$. Let $\cost_p$ equal
+\begin{equation}\label{cost}
+ \begin{cases}
+  \big(\pos{6-z}+\pos{18-z}\big)/24 & z>0,\\
+  2/3 & z=0,\quad (m\in\{1,2\}\ \text{or}\ n=1),\\
+  0 & \text{otherwise}.
+ \end{cases}
+\end{equation}
+Set $S=0.40026$, $\tau=S/4-1/12$. All decimals denote exact
+rationals.
+\begin{proposition}\label{first}
+If $M\ge 2^{75}$ and $|X/Z|\le M^2$, then
+\[
+  \frac S4\log|X|-\tfrac1{12}\log|Z|
+    \le \tfrac16\log M+5.895+[w]
+\]
+for every finitely supported $w$ with $w_p\ge\cost_p$.
+\end{proposition}
+
+Choose $u^2=Y/Z$. The coefficients $B=8(1-u)$, $E=8(1+u)$
+satisfy $B+E=16$, $BE=64X/Z$. Take the four roots, with
+multiplicity, of
+\begin{equation}\label{fibre}
+ (r+3)^3(r-1)=Br^3 .
+\end{equation}
+The negatives of these roots satisfy the same relation over $E$.
+The eight signed ratios, together with their inverses, give a set
+$R$ of size at most $16$ as in Section~\ref{comparison}. Indeed
+every conjugation preserves $u$ or sends it to $-u$, and
+$BE\ne0$ excludes both signs of $1$. For each signed ratio $r$
+choose $a^4=r$, $b=a/r$.
+
+At any complex embedding $|u|\le M+1$, so $|B|,|E|\le8M+16$.
+Using $r^4+(8-B)r^3+18r^2-27=0$, one obtains
+$|r|\le8M+69$ if $|r|\ge1$, and $|r|^{-3}\le8M+69$ otherwise.
+For the second bound divide the constant-term equation by $|r|^3$
+after absorbing $|r|^4+18|r|^2\le19$ into $27$. Thus
+\[
+ |a|^{2/3}+|b|^{2/3}
+ \le (8M+69)^{1/6}+1\le 1.415M^{1/6}.
+\]
+The last step uses $8M+69\le1.4145^6 M$ and $M^{1/6}\ge3000$.
+With $q=31/8$, the choices $H=\log 1.415+\frac16\log M$
+and $c_p=0$ meet the height floor. The next two sections
+supply the finite-place input.
+
+\newpage
+\section{Orders and derivative losses}
+
+In this section $r$ runs over the four roots above $B$. Use
+\[
+ c=\nu r,\quad (a,b,d,e)=(\nu(r+3),\nu(r-1),\nu(r-3),\nu(r+1)),
+ \quad x=\nu B,\quad y=\nu E .
+\]
+Then
+\[
+ 3a+b=x+3c,\quad 3d+e=y+3c,\quad x+y=6\delta+m-z.
+\]
+Under $r\mapsto-r$ interchange $(a,b,x)$ with $(d,e,y)$.
+By evaluating the monic quartic at $0,1,-1$,
+\begin{equation}\label{mass}
+ \sum c=3\gamma,\quad\sum b=x,\quad\sum e=y .
+\end{equation}
+The homogeneous term $h_i$ for either sign is $P(c)=\min(c/6,-c/2)\le0$.
+Call a prime clean if $z=0$, $m\notin\{1,2\}$ and $n\ne1$.
+
+\subsection*{Coefficients}
+The following bounds hold for a common choice of loss $\ell$ for $B$.
+One has $0\le\ell\le2$, $\ell\le1+\delta$ if $x<3\delta$.
+For odd $p$ one has $\ell\le1$, with $\ell\le1/2$ if $x=0$
+and $\ell=0$ if also clean. For $p=2$, one has $\ell\ge1$,
+$\ell\le3/2$ if $x\ge3$, and $\ell=1$ if clean or $x>4$.
+
+Here are details. Put $t=\nu(1-u)$, $s=\nu(1+u)$, so
+$x=3\delta+t$, $t+s=m-z$, and $t=s$ or $\min(t,s)=\delta$.
+The order of the derivative of an integer $N\ne0$ is at least
+$\nu N-1$, and at least zero. Products and quotients preserve a
+common nonnegative loss. For $t=z=0$, differentiate $u^2=Y/Z$.
+The order of $\J u$ is at least $-\delta-[n=1]/2$, using
+zero loss when $n=z=0$. Take $\ell=\delta+[n=1]/2$.
+If $m-z>0$ and $m-z\ge2\delta$, the square-minus-one rule
+\ml{peel_sq_one} of \cite{O}, applied to $u^2-1=-X/Z$, gives
+loss $1$ for each linear factor. This suffices in the remaining
+cases of that range.
+
+Otherwise $t=s$. For $z>0$, primitivity gives $m=0$,
+$t=-z/2$ and loss $1+\delta$ suffices by the square rule.
+For $z=0$ only $\delta=m=1$, $t=1/2$ remains. Then $n=0$
+and $\nu(\J u)\ge-1$, so $\ell=3/2$ suffices. The power of
+two multiplying the factor is a unit with integral derivative
+at odd primes and has loss at most one at $2$.
+The same reasoning applies to $E$.
+
+\newpage
+\subsection*{Implicit differentiation}
+Let $F=3r(r+3)^2(r-1)$, $L=r(r+3)^3$ and $N=3(r+3)^3(r-1)$.
+Differentiating \eqref{fibre} approximately and multiplying by $r$ gives
+\[
+ \nu\big(F\J(r+3)+L\J(r-1)-N\J r\big)\ge c+3a+b-\ell.
+\]
+We have $F+L-N=(r+3)^2(r-3)^2$. Replacing two derivatives by
+the third therefore gives a bound for that derivative, after
+subtracting $2a+2d$. One takes the minimum of the displayed lower
+bound and the orders of the two error terms. In detail the
+additional entries in this minimum are
+\[
+\begin{array}{c|cc}
+ \text{derivative retained}&\multicolumn{2}{c}{\text{additional orders}}\\ \hline
+ \J r &\gamma+c+2a+b+\min(c,0)&c+3a+\min(c,0)\\
+ \J(r+3),\ c\ge0&c+3a&\gamma+3a+b\\
+ \J(r-1),\ c\ge0&\gamma+c+2a+b&\gamma+3a+b .
+\end{array}
+\]
+Indeed the derivatives of the translated arguments differ from
+$\J r$ by errors of order at least $\min(c,0)$, using integrality
+of the derivatives of the integer shifts.
+These are the three lemmas in \ml{Derivatives.lean}.
+
+\section{Local averaging}\label{averaging}
+
+Let $h=0$ at $z=0$ or $z\ge18$, $h=1/6$ at $0<z\le6$ and
+$h=3/(2z)-1/12$ for $6<z<18$. Put $C=0.60039+h$,
+$F_0=1.66039$, $G_0=1.517$.
+For the pair $r,-r$ we assert that the mean gain is at least
+\begin{equation}\label{demand}
+ S(b+e)-Cc-(G_0-3C/4)\gamma-F_0\delta
+   -\cost_p+\tau z-P(c).
+\end{equation}
+The correction $h$ was chosen so that for $z>0$
+\[
+ \cost_p=\pos{1-z/6}+hz/2=\pos{1-z/18}-hz/6.
+\]
+It lies between $0$ and $1/6$. On adding back $P(c)$ and averaging
+\eqref{demand} over the four roots, the dependence on $C$ cancels
+by \eqref{mass}. The mean including the homogeneous term is at least
+\[
+  0.100065m-z/12-\cost_p-1.06\delta-1.517\gamma .
+\]
+This is the desired lower bound for use in \eqref{import}.
+
+\newpage
+\subsection*{Poles}
+
+If $c<0$ then $a=b=d=e=x=y=c$, so $z=6\delta-2c>0$.
+Implicit differentiation bounds the loss of $r$ by $1+\delta$.
+The right hand side of \eqref{demand} becomes
+\[
+ -\pos{1-z/6}-(G_0-3C/4)\gamma
+       +(6\tau-3h-F_0)\delta .
+\]
+This is at most \eqref{idle} since $G_0-3C/4\ge1/2$ and,
+for $\delta=1$, $z>6$ and $3-z/6\le1.56+3h$.
+The latter estimate for $6<z\le18$ follows on multiplying
+by $z$ and using $hz=3/2-z/12$. For $z>18$ it is immediate.
+
+If $c>\gamma$, then $a=d=\gamma$, $b=e=0$ and
+$x=y=3(\gamma-c)$. We have $z=6\delta+6(c-\gamma)>0$.
+The loss of $r$ is at most $1+\delta+\gamma$. Now \eqref{demand} is
+\[
+ -\pos{1-z/18}-(G_0+C/4-1/2)\gamma
+             +(6\tau+h-F_0)\delta .
+\]
+Use \eqref{idle}, noting $G_0+C/4-1/2\ge7/6$ and
+$F_0-6\tau-h\ge4/3$. In both cases $\nu(-r)=c$ and the
+derivative bound transfers to the negative.
+
+\subsection*{Odd primes in the middle range}
+
+Suppose $0\le c\le\gamma$. Then $a,d\ge c$ and $b,e,x,y\ge0$.
+For $\delta=0$, primitivity forces $z=0$. The target is now
+\[
+ S(b+e)-0.10039c-1.0667075\gamma-\cost_p .
+\]
+If $b>0$, then $a=c=d=e=y=0$ and $b=x=m$. The last row
+of the derivative table gives $\nu(\J(r-1))\ge b-1$.
+For $b\ge3$ use Gao's short and long estimates
+\ml{Price.flag} in \cite{G}, with slopes $0.54982,0.25070$
+and fee $\gamma/2$. Their mean is $Sb-\gamma/2$.
+For $b=1,2$ charge $\cost_p=2/3$. The inactive estimate with
+loss zero suffices except for $b=2,\gamma=0$, where both
+signs in \eqref{score} give at least $0.14$ using $c=2,d=1$
+in that formula. The case $e>0$ follows by interchanging signs.
+
+When $b=e=0$, choose the sign so that $d\le a$. Then $d=c$.
+For $c<\gamma$ this follows by unequal orders, and for
+$c=\gamma$ use $d\le\nu(6)=\gamma$. Thus $y=0$ and
+$3(a-c)=m$. The coefficient rules give
+$\ell\le a-c+\cost_p$, including $m=0$ at a defective prime.
+The middle row of the table gives $\nu(\J(r+3))\ge-\cost_p$,
+hence the same for $\J r$. Equation \eqref{idle} suffices since
+$0\le c\le\gamma$.
+
+\newpage
+\subsection*{The prime two in the middle range}
+
+Here $c=\gamma=0$, so the target is
+$S(b+e)-F_0-\cost_p+\tau z$.
+If $b>1$ then $d=e=1$, $y=4$, $a>1$, $x>4$, $z=0$
+and $\ell=1$. At $b>2$ one has $a=2$ and
+$\nu(\J(r-1))\ge b-2$. Apply \ml{Price.two_flag}
+from \cite{G} for both signs, with the same slopes as above
+on $b-1$ and respective fees $0.70,0.45$. This yields
+$S(b-1)-0.575$, sufficient since $2S+0.575<F_0$.
+
+For $1<b\le2$, $a\ge b$, with equality if $b<2$.
+In that case $4b=2+m$ and integrality gives $b\ge5/4$.
+The middle row of the table gives
+$\nu(\J r)\ge b-2$ after translation, sufficient by \eqref{idle}
+since $b-2\ge S(b+1)-F_0$. The case $e>1$ is symmetric.
+
+Finally suppose $b,e\le1$. Then $a=b=d=e$ by taking differences,
+$x=y=4b$, $8b=6+m-z$. Since $\ell\ge1\ge b$, the first
+row gives $\nu(\J r)\ge-\ell$. If $z>0$ then $m=0$, $z\le6$,
+and the target equals $-2.06$, covered by $\ell\le2$.
+If $z=0$ and the prime is clean, $m=0$ and $\ell=1$.
+Otherwise at $z=0$ we have $x\ge3$, $\ell\le3/2$ and pay $2/3$.
+In both cases $-\ell$ meets the target. This proves \eqref{demand}.
+
+\subsection*{Conclusion of Proposition~\ref{first}}
+
+We may increase $\cost_p$ to $w_p$ in the subtracted term.
+Sum the resulting local estimate by \eqref{import}, using
+$\sum_p\nu_p(N)\log p=\log|N|$ for each nonzero integer $N$.
+At $q=31/8$ the total constant is bounded by
+\[
+ \log 1.415+\tfrac12\log3+
+ \max(0,\log24+\B(q))+1.06\log2+1.517\log3\le5.895.
+\]
+This proves the proposition. The numerical estimates here and in
+the next section are inequalities in $\R$ checked in Lean using
+the rational bounds of the upstream proof. Neither floating-point
+arithmetic nor an external table enters these estimates.
+
+\subsection*{Reading the local code}
+The statements \ml{point_paid}, \ml{sum_demand} and \ml{place}
+give respectively the two-sign estimate, the sum using the product
+identities, and the full local premise for \eqref{import}.
+The theorem \ml{FixedGap.height} is Proposition~\ref{first}.
+The root lists may have repeated entries, and all averages count
+with multiplicity.
+
+\newpage
+\section{Arbitrary gaps}
+
+Set $x_0=\log|X|$, $z_0=\log|Z|$, $L=\log 2$.
+Choosing $M=\max(2^{75},\sqrt{|X/Z|})$ gives the alternatives
+\begin{align}
+  \tau x_0 &\le5.895+[w], \label{high}\\
+  0.100065 x_0 &\le 12.5L+5.895+z_0/12+[w] .\label{low}
+\end{align}
+If $R$ is a positive integer with $\nu_p(R)\ge60\cost_p$ for all $p$,
+take $w_p=\nu_p(R)/60$. Then
+\begin{equation}\label{both}
+  |X|<2^{509}R\qquad\text{or}\qquad |X|^6<2^{1260}|Z|^5R .
+\end{equation}
+Indeed, use $\tau>1/60$, $509\tau L>5.895$ in \eqref{high}.
+For \eqref{low}, if $6x_0\ge1260L+5z_0+\log R$, substitution
+would force $0.100065\cdot210L\le12.5L+5.895$, which is false.
+If $R\ge|Z|$, the second conclusion implies the first.
+
+\begin{proof}[Proof of Theorem~\ref{gap}]
+Take $X=A/G$, $Y=-B/G$, $Z=(A-B)/G$. Since $G=\gcd(A,K)$
+the relation is primitive. At a prime outside $G$ dividing no part of
+$Z$ the orders on the two summands already satisfy the required
+multiplicities. At a prime of $G$ outside $Z$ it suffices to pay
+$2/3=40/60$, regardless of the fall in multiplicities on cancellation.
+For $z>0$ the charge is at most $22/24=55/60$.
+
+We may therefore take either $R=G^{40}|Z|^{55}$ or $R=\rad(K)^{55}$.
+The first choice is at least $|Z|$, giving
+\[
+  A/G<2^{509}G^{40}(K/G)^{55}
+\]
+as required. For the second choice retain both alternatives in
+\eqref{both} and multiply through by $G$ or $G^6$.
+\end{proof}
+
+There is a useful way to read this estimate on inputs with defects.
+In a primitive triple, let $D$ be the product of the primes outside
+$Z$ with $m=1,2$ or $n=1$. Then $R=D^{40}\rad(|Z|)^{55}$ is
+always admissible. One may omit every prime of order at least $18$
+in $Z$ from this radical. This last assertion follows directly
+from \eqref{cost}. The implementation exposes the pointwise test
+on $R$ so that there is no need to evaluate the product.
+
+\newpage
+\section{A second comparison for very full gaps}
+
+Impose the hypotheses of Theorem~\ref{triple}. In particular,
+each $m$ is zero or at least three, each $n$ zero or at least two,
+and each $z$ zero or at least thirteen.
+\begin{proposition}\label{other}
+If $M\ge2^{18}$ and $|X/Z|\le M^2$, then
+\[
+  0.01548\log|Z|\le \tfrac23\log M+3.666.
+\]
+\end{proposition}
+\begin{proof}
+Use one ratio $r=(1+u)/(u-1)$, where again $u^2=Y/Z$.
+Changing the sign of $u$ inverts the ratio. Both ratios avoid
+$0,1,-1$ by the nonzero hypotheses. Use the displayed numerator
+and denominator as homogeneous coordinates. Their norms are at
+most $M+2\le2M$ at every complex place. In \eqref{import} take
+\[
+ q=15/8,\quad H=\log4+\tfrac23\log M,\qquad c_p=\delta .
+\]
+Then $H\ge14\log2>9+\log2$. As before $t=\nu(1-u)$, $s=\nu(1+u)$.
+The identity $(1-u)+(1+u)=2$ gives $\min(t,s)\le\delta$.
+
+If $z>0$, then $t=s=-z/2$. The loss of $1-u$ is at most
+$1+\delta$, so $r-1=-2/(1-u)$ has order at least $z/2$
+and derivative order at least $z/2-1$. Use the positive sign in
+\eqref{score} with $c=z/2-2\gamma$, $d=11c/13$. The depth
+conditions follow from $z\ge13$. The slope at $(c,d)=(1,11/13)$
+is at least $0.69763$. The gain is at least
+$0.69763z/2-\gamma/2$. Adding $-z/3$ from the homogeneous term
+gives at least $0.01548 z-\gamma/2$.
+
+When $z=0$ and $m\ge3$, the two linear factors have loss at most
+one, $\min(t,s)=\delta$ and $|s-t|\ge3-2\delta$. Formula \eqref{idle}
+gives at least $-\delta-\gamma/2$. When $z=m=0$ we have $t=s=0$
+and loss at most $\delta$ by the unit calculation. In both cases
+the homogeneous term is nonnegative.
+
+We may thus take $g_p=0.01548 z-\delta-\gamma/2$.
+Since $|R|\le2$, it suffices to check
+\[
+ \log4+\tfrac12\log3+\max(0,\log3+\B(15/8))
+      +\log2+\tfrac12\log3\le3.666 .
+\]
+This is \ml{FixedGap.TwoPoints.expense}.
+\end{proof}
+
+\newpage
+\section{Intersecting the two bounds}
+
+\begin{proof}[Proof of Theorem~\ref{triple}]
+Reduce $r$ to $18$ if larger. Define $\beta=(18-r)/(24r)$.
+At $z=0$ the charge vanishes. At $z\ge r$ it is
+$\pos{18-z}/24\le\beta z$. Thus we have \eqref{high} or
+\eqref{low} with $[w]=\beta z_0$. Independently, choose
+$M=\max(2^{18},\sqrt{|X/Z|})$ in Proposition~\ref{other}, obtaining
+\[
+ 0.01548z_0\le(x_0-z_0)/3+3.666
+ \quad\text{or}\quad 0.01548z_0\le12L+3.666 .
+\]
+Each of the four pairs of linear inequalities gives
+$x_0<aL$, $z_0<bL$ with the following integer values.
+\[
+\begin{array}{c|c|rr|c}
+r&\beta&a&b&\text{Lean declaration}\\ \hline
+13&5/312&6173&5914&\hbox{\ml{region13}}\\
+14&4/336&2480&2385&\hbox{\ml{region14}}\\
+15&3/360&1797&1732&\hbox{\ml{region15}}\\
+16&2/384&1447&1398&\hbox{\ml{region16}}\\
+17&1/408&1234&1194&\hbox{\ml{region17}}\\
+18&0&1141&1117&\hbox{\ml{region18}}
+\end{array}
+\]
+
+For example, combining \eqref{high} with the first of the new
+alternatives gives
+\[
+  (\tau(1+3\cdot0.01548)-\beta)z_0
+    \le 5.895+3\tau\cdot3.666 .
+\]
+The coefficient on the left is positive even at $\beta=5/312$.
+Substitute this bound into \eqref{high} to bound $x_0$.
+For \eqref{low} the corresponding coefficient is
+$0.100065(1+3\cdot0.01548)-1/12-\beta$.
+The remaining two pairs allow direct substitution of the constant
+bound for $z_0$. The rational brackets
+$0.6931471803<L<0.6931471808$ suffice in every case.
+Since $|Y|\le|X|+|Z|$ and $b\le a$, the claimed exponent is $a+1$.
+\end{proof}
+
+\subsection*{Reproduction}
+
+Run \ml{lake build} and then \ml{lake env lean FixedGap.lean}.
+The aggregate file checks the types of the principal conclusions
+and prints the axioms of twenty declarations. All use only
+\ml{propext}, \ml{Classical.choice} and \ml{Quot.sound}.
+The pinned dependencies, exact compiler version and original axiom
+output are in the accompanying repository. The proof of the bounds
+contains no assumed numerical search. The final existence statement
+in \ml{Catalogue.erdos_366_finite} is an equivalence with a finite
+problem.
+
+\newpage
+\linespread{1.01}\selectfont
+\section*{Proof guide}
+
+\begin{tabular}{@{}p{.37\linewidth}p{.57\linewidth}@{}}
+\toprule
+Modules in \ml{FixedGap/} & Content\\
+\midrule
+\ml{Data}, \ml{Coefficients} & Primitivity, the square root and both coefficient loss rules.\\
+\ml{Fibers}, \ml{Sides}, \ml{Derivatives} & Galois closure, products, local identities and implicit differentiation.\\
+\ml{Pairs}, \ml{Ledger}, \ml{Poles} & Paired gains and both pole regimes.\\
+\ml{Odd}, \ml{Even}, \ml{Points} & Estimates in the middle range for both signs.\\
+\ml{Packet}, \ml{Arch}, \ml{Height} & All eight ratios and the first comparison.\\
+\ml{Bounds}, \ml{Reduce}, \ml{Gap} & The two alternatives, cancellation of a common divisor and Theorem~\ref{gap}.\\
+\ml{Dual}, \ml{DualPlace}, \ml{DualHeight} & The two-point comparison.\\
+\ml{Joint}, \ml{Profiles} & The six numerical regions and Theorem~\ref{triple}.\\
+\ml{Catalogue} & Equivalence of fullness conventions and the application to problem 366.\\
+\bottomrule
+\end{tabular}
+
+\section*{Acknowledgements}
+OpenAI Codex assisted as a research, proof-development, verification
+and writing tool. The computational proof relies on the foundational
+Lean libraries, the OpenAI development and Gao's formalization.
+This is a research note without a claim of peer review.
+
+\begin{thebibliography}{9}\raggedright\small
+\bibitem{E} T.~F.~Bloom (ed.),
+\href{https://www.erdosproblems.com/366}{Erd\H{o}s Problems, no.~366}.
+See also the
+\href{https://github.com/google-deepmind/formal-conjectures/blob/685248b9d6c7d694d8f07fa39723ebd7d4c32768/FormalConjectures/ErdosProblems/366.lean}{Formal Conjectures statement}.
+\bibitem{O} OpenAI, \href{https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Beal}{Beal formalization}
+and \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/docs/385.md}{scope of the Lean proof},
+revision \ml{d8a83e95}, December 2026.
+\bibitem{G} M.~Gao,
+\href{https://github.com/JonahGao786/consecutive-higher-powerful-integers/tree/4043c44cd9357a55945f36d2ea1b0632eda022e5}{Consecutive Higher-Powerful Integers in Lean 4},
+Project 04, revision \ml{4043c44c}, 2026.
+\bibitem{H} K.~Zen-U Hotta,
+\href{https://hexagonmath.org/2612.02415v1}{Beal's conjecture, Pillai's equation and the strong Fermat--Catalan conjecture},
+Hexagon 2612.02415, Sections 8--9.
+\bibitem{P} S.~Pineda Montoya,
+\href{https://hexagonmath.org/pdf/2612.06748v1}{Spectral gaps and powerful neighbours}, Hexagon 2612.06748, 2026.
+\bibitem{D} T.~DeLise,
+\href{https://hexagonmath.org/2612.03010v1}{A conditional negative answer to Erd\H{o}s problem 366}, Hexagon 2612.03010, 2026.
+\bibitem{J} justin,
+\href{https://hexagonmath.org/2612.02830v1}{Explicit gaps between cube-full and powerful integers}, Hexagon 2612.02830, 2026.
+\bibitem{A} X.~An, \href{https://github.com/dawncx0825/JSP000302-Erdos366}{JSP000302, Erd\H{o}s problem 366}, 2026.
+\bibitem{B} B.~Jain, \href{https://doi.org/10.5281/zenodo.25139770}{Cube-full numbers with a powerful neighbour up to {\normalsize$10^{31}$}}, 2026.
+\end{thebibliography}
+\end{document}
